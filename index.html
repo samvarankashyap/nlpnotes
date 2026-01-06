@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS7.401: Intro to NLP | Interactive Notes</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Timeline styling */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+        
+        /* Flip Card Styling */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Scrollbar hiding for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 h-screen overflow-hidden flex flex-col md:flex-row">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col h-auto md:h-full z-20">
+        <div class="p-6 border-b border-slate-700">
+            <h1 class="text-xl font-bold text-blue-400">CS7.401: NLP</h1>
+            <p class="text-xs text-slate-400 mt-1">Master Study Notes</p>
+            <p class="text-[10px] text-slate-500 mt-2">TAs: Sumithra Yadav, Aparajitha</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto p-4 space-y-1">
+            <button onclick="showModule('intro')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 bg-slate-800 text-blue-400" id="btn-intro">
+                <i class="fas fa-home w-5 text-center"></i> <span>Home</span>
+            </button>
+            <button onclick="showModule('mod1')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod1">
+                <i class="fas fa-brain w-5 text-center"></i> <span>1. Philosophy & Engine</span>
+            </button>
+            <button onclick="showModule('mod2')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod2">
+                <i class="fas fa-puzzle-piece w-5 text-center"></i> <span>2. NLU vs NLG</span>
+            </button>
+            <button onclick="showModule('mod3')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod3">
+                <i class="fas fa-glasses w-5 text-center"></i> <span>3. Ambiguity (LSP)</span>
+            </button>
+            <button onclick="showModule('mod4')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod4">
+                <i class="fas fa-history w-5 text-center"></i> <span>4. History Timeline</span>
+            </button>
+            <button onclick="showModule('mod5')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod5">
+                <i class="fas fa-shapes w-5 text-center"></i> <span>5. Morphology (IAFP)</span>
+            </button>
+            <button onclick="showModule('mod6')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod6">
+                <i class="fas fa-globe-asia w-5 text-center"></i> <span>6. Indian Context</span>
+            </button>
+            <button onclick="showModule('mod7')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-3 text-slate-300" id="btn-mod7">
+                <i class="fas fa-exclamation-triangle w-5 text-center"></i> <span>7. Failures & Warnings</span>
+            </button>
+            <div class="pt-4 border-t border-slate-700 mt-4">
+                <button onclick="showModule('quiz')" class="nav-btn w-full text-left px-4 py-3 rounded-lg hover:bg-emerald-900 transition-colors flex items-center gap-3 text-emerald-400 font-semibold" id="btn-quiz">
+                    <i class="fas fa-clipboard-check w-5 text-center"></i> <span>Quiz & Checklist</span>
+                </button>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto bg-slate-50 relative">
+        
+        <!-- INTRO SECTION -->
+        <section id="intro" class="module-content p-8 max-w-4xl mx-auto fade-in">
+            <div class="bg-white rounded-2xl shadow-sm p-8 border border-slate-200">
+                <div class="text-center mb-8">
+                    <div class="inline-block p-4 bg-blue-100 rounded-full text-blue-600 mb-4">
+                        <i class="fas fa-graduation-cap text-4xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">Introduction to Natural Language Processing</h2>
+                    <p class="text-slate-500">Enhanced Transcript & Study Notes</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6 mt-8">
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-lg mb-2 text-slate-700">What is NLP?</h3>
+                        <p class="text-slate-600">The intersection of Computer Science, AI, and Linguistics. It is the scientific enquiry into building systems that can read, write, translate, and reason over text.</p>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-lg mb-2 text-slate-700">The Core Goal</h3>
+                        <p class="text-slate-600">To build systems that can handle <strong>evolving languages</strong>. Language changes constantly (neologisms, slang), but architecture remains.</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-4 bg-indigo-50 rounded-lg border border-indigo-100 flex items-start gap-4">
+                    <i class="fas fa-bullseye text-indigo-500 mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-indigo-900">Modern NLP is about Prediction</h4>
+                        <p class="text-indigo-700 text-sm">Predicting the next word, sentiment, or translation. Ideal models want efficient memory, less power, and high speed.</p>
+                    </div>
+                </div>
+
+                <div class="text-center mt-10">
+                    <button onclick="showModule('mod1')" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-semibold transition-transform hover:scale-105 shadow-lg shadow-blue-200">
+                        Start Module 1 <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 1 -->
+        <section id="mod1" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 1: Philosophy & The Engine</h2>
+            
+            <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                <h3 class="text-xl font-bold text-slate-700 mb-4">1.2 The "Engine" Analogy</h3>
+                <p class="mb-6 text-slate-600">Understanding the ecosystem of NLP through a car metaphor.</p>
+                
+                <div class="grid md:grid-cols-3 gap-4 text-center">
+                    <div class="p-6 bg-slate-50 rounded-xl border border-slate-200 hover:border-blue-400 transition-colors">
+                        <i class="fas fa-cogs text-4xl text-slate-400 mb-3"></i>
+                        <h4 class="font-bold text-slate-800">The Engine</h4>
+                        <div class="text-xs font-mono bg-slate-200 inline-block px-2 py-1 rounded my-2">LLM</div>
+                        <p class="text-sm text-slate-600">The core machinery processing info.</p>
+                    </div>
+                    <div class="p-6 bg-slate-50 rounded-xl border border-slate-200 hover:border-amber-400 transition-colors">
+                        <i class="fas fa-gas-pump text-4xl text-amber-400 mb-3"></i>
+                        <h4 class="font-bold text-slate-800">The Fuel</h4>
+                        <div class="text-xs font-mono bg-slate-200 inline-block px-2 py-1 rounded my-2">Data</div>
+                        <p class="text-sm text-slate-600">Central resource. No data = engine won't run.</p>
+                    </div>
+                    <div class="p-6 bg-slate-50 rounded-xl border border-slate-200 hover:border-green-400 transition-colors">
+                        <i class="fas fa-road text-4xl text-green-500 mb-3"></i>
+                        <h4 class="font-bold text-slate-800">Driving</h4>
+                        <div class="text-xs font-mono bg-slate-200 inline-block px-2 py-1 rounded my-2">NLU & NLG</div>
+                        <p class="text-sm text-slate-600">The actual tasks: Understanding & Generation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h3 class="font-bold text-slate-800 mb-2">Defining LLMs</h3>
+                    <ul class="space-y-3 text-sm text-slate-600">
+                        <li class="flex gap-2">
+                            <i class="fas fa-chalkboard-teacher text-blue-500 mt-1"></i>
+                            <span><strong>Instructor's View:</strong> "Cognitive Coding" - mimics cognitive processes.</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <i class="fas fa-book text-blue-500 mt-1"></i>
+                            <span><strong>Standard View:</strong> Probabilistic models trained to predict the next token.</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <i class="fas fa-exclamation-circle text-orange-500 mt-1"></i>
+                            <span><strong>Problem:</strong> LLMs are "Jacks of all trades" (generic), but NLP tasks are specific.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-blue-50 rounded-xl shadow-sm p-6 border border-blue-100">
+                    <h3 class="font-bold text-blue-900 mb-2">What is "True Engineering"?</h3>
+                    <p class="text-blue-800 text-sm mb-4">It is NOT just: <br><code class="bg-white px-2 py-1 rounded">Data + Model -> Compute</code></p>
+                    <p class="text-blue-800 text-sm">True Engineering requires making the right assumptions about language anatomy and looking beneath the surface.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2 -->
+        <section id="mod2" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 2: The Components</h2>
+            
+            <div class="flex flex-col items-center justify-center py-6">
+                <div class="bg-slate-800 text-white px-4 py-2 rounded-lg font-mono mb-2">Language</div>
+                <i class="fas fa-arrow-down text-slate-400 mb-2"></i>
+                <div class="bg-blue-600 text-white px-4 py-2 rounded-lg font-mono mb-2 shadow-lg shadow-blue-200">Computer</div>
+                <i class="fas fa-arrow-down text-slate-400 mb-2"></i>
+                <div class="bg-slate-800 text-white px-4 py-2 rounded-lg font-mono">Language</div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mt-6">
+                <!-- NLU Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800">NLU</h3>
+                    </div>
+                    <p class="text-xs uppercase tracking-wide text-slate-500 font-bold mb-2">Natural Language Understanding</p>
+                    <p class="font-semibold text-purple-700 mb-2">Goal: Getting meaning OUT of text.</p>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc pl-4">
+                        <li>Reading</li>
+                        <li>Sentiment Analysis</li>
+                        <li>Classification</li>
+                        <li>Summarization</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-purple-50 rounded text-xs text-purple-800">
+                        <strong>The Hard Part:</strong> Disambiguation (e.g., what does "bank" mean?).
+                    </div>
+                </div>
+
+                <!-- NLG Card -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-teal-500">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-600">
+                            <i class="fas fa-pen-nib"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-800">NLG</h3>
+                    </div>
+                    <p class="text-xs uppercase tracking-wide text-slate-500 font-bold mb-2">Natural Language Generation</p>
+                    <p class="font-semibold text-teal-700 mb-2">Goal: Putting meaning INTO text.</p>
+                    <ul class="text-sm text-slate-600 space-y-2 list-disc pl-4">
+                        <li>Writing</li>
+                        <li>Translation</li>
+                        <li>Chatbot responses</li>
+                    </ul>
+                    <div class="mt-4 p-3 bg-teal-50 rounded text-xs text-teal-800">
+                        <strong>Startup Advice:</strong> Usually requires Localization to be successful.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 3 -->
+        <section id="mod3" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 3: Ambiguity & LSP</h2>
+            
+            <div class="bg-amber-50 border border-amber-200 p-6 rounded-xl mb-8">
+                <h3 class="text-lg font-bold text-amber-900 mb-2">The Venn Diagram of NLP</h3>
+                <p class="text-amber-800">NLP sits at the intersection of <strong>Language</strong>, <strong>Data</strong>, and <strong>Computation</strong>.</p>
+                <div class="mt-4 grid md:grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded shadow-sm">
+                        <p class="font-bold text-sm">Example 1: Ambiguity</p>
+                        <p class="text-slate-600 italic">"The train was in the pen."</p>
+                        <p class="text-xs text-slate-500 mt-2">Locomotive in a writing instrument? Or fenced enclosure? Context is king.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded shadow-sm">
+                        <p class="font-bold text-sm">Example 2: Syntax != Meaning</p>
+                        <p class="text-slate-600 italic">"Colorless green ideas sleep furiously."</p>
+                        <p class="text-xs text-slate-500 mt-2">Grammatically perfect, logically meaningless. (Chomsky)</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-bold text-slate-700 mb-4">The "LSP" Mnemonic (Exam Key)</h3>
+            <div class="space-y-4">
+                <!-- L Card -->
+                <div class="group cursor-pointer">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow flex items-start gap-4">
+                        <div class="bg-blue-100 text-blue-600 w-12 h-12 flex items-center justify-center rounded-lg text-xl font-bold flex-shrink-0">L</div>
+                        <div>
+                            <h4 class="font-bold text-lg">Lexical Ambiguity</h4>
+                            <p class="text-slate-500 text-sm">Confusion at the word level.</p>
+                            <div class="mt-2 text-sm bg-slate-50 p-2 rounded border border-slate-100 italic">
+                                "I saw a <strong>bat</strong>." (Baseball vs Animal?)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- S Card -->
+                <div class="group cursor-pointer">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow flex items-start gap-4">
+                        <div class="bg-indigo-100 text-indigo-600 w-12 h-12 flex items-center justify-center rounded-lg text-xl font-bold flex-shrink-0">S</div>
+                        <div>
+                            <h4 class="font-bold text-lg">Structural Ambiguity</h4>
+                            <p class="text-slate-500 text-sm">Confusion at the sentence/grammar level.</p>
+                            <div class="mt-2 text-sm bg-slate-50 p-2 rounded border border-slate-100 italic">
+                                "I saw the man with the telescope." (Who has the telescope?)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- P Card -->
+                <div class="group cursor-pointer">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 hover:shadow-md transition-shadow flex items-start gap-4">
+                        <div class="bg-rose-100 text-rose-600 w-12 h-12 flex items-center justify-center rounded-lg text-xl font-bold flex-shrink-0">P</div>
+                        <div>
+                            <h4 class="font-bold text-lg">Pragmatic Ambiguity</h4>
+                            <p class="text-slate-500 text-sm">Confusion regarding intent/context.</p>
+                            <div class="mt-2 text-sm bg-slate-50 p-2 rounded border border-slate-100 italic">
+                                "Can you pass the salt?" (Ability vs Request)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-slate-800 text-slate-300 p-4 rounded-lg text-center text-sm">
+                <span class="block font-bold text-white mb-1">Difference between Dialect & Idiolect?</span>
+                Dialect changes by region (every 12km). Idiolect is your personal unique way of speaking.
+            </div>
+        </section>
+
+        <!-- MODULE 4 -->
+        <section id="mod4" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 4: 70 Years of NLP History</h2>
+            
+            <p class="text-slate-600 mb-8 italic text-center">"Each generation solves the problems created or left unsolved by the previous one."</p>
+
+            <div class="relative pl-8 space-y-8">
+                <div class="timeline-line left-[31px]"></div>
+
+                <!-- 1950s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">50s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-blue-600">The Rule Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">Machine Translation starts (Cold War). Chomsky's Syntactic Structures.</p>
+                        <p class="text-xs text-slate-400 mt-2">Note: Sanskrit argued to be "too perfect/rigid" for evolution.</p>
+                    </div>
+                </div>
+
+                <!-- 1960s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">60s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-blue-600">The Toy Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">ELIZA (chatbot therapist) uses Regex. <strong>ALPAC Report (1966)</strong> kills funding (1st AI Winter).</p>
+                    </div>
+                </div>
+
+                <!-- 1970s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">70s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-blue-600">The Logic Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">Semantic Networks & Case Grammars. Trying to represent knowledge as graphs.</p>
+                    </div>
+                </div>
+
+                <!-- 1980s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">80s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-blue-600">The Expert Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">Ontologies. Hand-coded rules by experts. Very brittle.</p>
+                    </div>
+                </div>
+
+                <!-- 1990s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">90s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-blue-600">The Statistical Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">Probability wins. RNNs & LSTMs. Stop writing rules, start counting frequencies.</p>
+                    </div>
+                </div>
+
+                <!-- 2000s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">00s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-blue-600">The Data Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">Word Embeddings. Google Translate launches using statistical methods.</p>
+                    </div>
+                </div>
+
+                <!-- 2010s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">10s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-purple-600">The Deep Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">Word2Vec (2013). <strong>Transformers (2017)</strong>: "Attention Is All You Need".</p>
+                    </div>
+                </div>
+
+                <!-- 2020s -->
+                <div class="relative z-10">
+                    <div class="absolute -left-10 w-8 h-8 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center font-bold text-xs text-slate-600">20s</div>
+                    <div class="bg-white p-5 rounded-lg shadow-sm border-2 border-purple-500">
+                        <h3 class="font-bold text-purple-600">The Generative Era</h3>
+                        <p class="text-sm text-slate-600 mt-1">GPTs, LLMs, Generative AI.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 5 -->
+        <section id="mod5" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 5: Morphological Typology</h2>
+            <p class="mb-4 text-slate-600">Remember the mnemonic: <strong>IAFP (I Am Fully Prepared)</strong>. Click the cards to flip.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Card I -->
+                <div class="group h-48 w-full cursor-pointer perspective-1000" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full text-center transition-transform duration-700 transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-blue-500 rounded-xl flex flex-col items-center justify-center text-white shadow-lg">
+                            <span class="text-6xl font-bold mb-2">I</span>
+                            <span class="text-xl">Isolating</span>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden bg-white rounded-xl flex flex-col items-center justify-center text-slate-800 border-2 border-blue-500 rotate-y-180 p-4 shadow-lg">
+                            <h3 class="font-bold">Analytic</h3>
+                            <p class="text-sm mt-2">Low morpheme-to-word ratio. No suffixes.</p>
+                            <p class="text-xs mt-2 text-slate-500">Ex: Mandarin, Vietnamese</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card A -->
+                <div class="group h-48 w-full cursor-pointer perspective-1000" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full text-center transition-transform duration-700 transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-emerald-500 rounded-xl flex flex-col items-center justify-center text-white shadow-lg">
+                            <span class="text-6xl font-bold mb-2">A</span>
+                            <span class="text-xl">Agglutinative</span>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden bg-white rounded-xl flex flex-col items-center justify-center text-slate-800 border-2 border-emerald-500 rotate-y-180 p-4 shadow-lg">
+                            <h3 class="font-bold">"Gluing"</h3>
+                            <p class="text-sm mt-2">Morphemes glued together. One suffix = One meaning.</p>
+                            <p class="text-xs mt-2 text-slate-500">Ex: Tamil, Telugu, Turkish</p>
+                            <p class="text-[10px] text-red-500 mt-1 font-bold">Vocabulary Size Explodes!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card F -->
+                <div class="group h-48 w-full cursor-pointer perspective-1000" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full text-center transition-transform duration-700 transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-amber-500 rounded-xl flex flex-col items-center justify-center text-white shadow-lg">
+                            <span class="text-6xl font-bold mb-2">F</span>
+                            <span class="text-xl">Fusional</span>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden bg-white rounded-xl flex flex-col items-center justify-center text-slate-800 border-2 border-amber-500 rotate-y-180 p-4 shadow-lg">
+                            <h3 class="font-bold">Inflectional</h3>
+                            <p class="text-sm mt-2">Suffixes "fused". One ending = multiple meanings (tense, gender).</p>
+                            <p class="text-xs mt-2 text-slate-500">Ex: Spanish, Hindi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card P -->
+                <div class="group h-48 w-full cursor-pointer perspective-1000" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                    <div class="card-inner relative w-full h-full text-center transition-transform duration-700 transform-style-3d">
+                        <div class="absolute w-full h-full backface-hidden bg-rose-500 rounded-xl flex flex-col items-center justify-center text-white shadow-lg">
+                            <span class="text-6xl font-bold mb-2">P</span>
+                            <span class="text-xl">Polysynthetic</span>
+                        </div>
+                        <div class="absolute w-full h-full backface-hidden bg-white rounded-xl flex flex-col items-center justify-center text-slate-800 border-2 border-rose-500 rotate-y-180 p-4 shadow-lg">
+                            <h3 class="font-bold">Sentence-words</h3>
+                            <p class="text-sm mt-2">Very complex single words that act as sentences.</p>
+                            <p class="text-xs mt-2 text-slate-500">Ex: Mohawk, Inuktitut</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-8 p-4 bg-slate-100 rounded text-center text-sm text-slate-600">
+                <strong>The Engineering Challenge:</strong> English is morphologically simple. Indian Languages (Dravidian) are Agglutinative. Tools built for English often fail on Indian languages.
+            </div>
+        </section>
+
+        <!-- MODULE 6 -->
+        <section id="mod6" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 6: Indian Language Context</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-lg mb-4 text-orange-600">Word Order</h3>
+                        
+                        <div class="flex flex-col gap-4">
+                            <div class="bg-slate-50 p-3 rounded border border-slate-200">
+                                <span class="text-xs font-bold text-slate-400 uppercase">English (S-V-O)</span>
+                                <p class="text-lg">Ram <span class="text-blue-500">reads</span> a book.</p>
+                            </div>
+                            <div class="bg-orange-50 p-3 rounded border border-orange-200">
+                                <span class="text-xs font-bold text-orange-400 uppercase">Hindi/Indian (S-O-V)</span>
+                                <p class="text-lg">Ram ne kitaab <span class="text-orange-600">padhee</span>.</p>
+                                <p class="text-xs text-slate-500 italic mt-1">(Ram book read)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-lg mb-2 text-slate-700">Code-Mixing</h3>
+                        <p class="text-slate-600 mb-2">Mixing English and Hindi/Telugu in one sentence.</p>
+                        <div class="p-3 bg-slate-800 text-white rounded font-mono text-center">
+                            "Movie <span class="text-yellow-400">bahu</span> good <span class="text-yellow-400">thi</span>"
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-lg mb-4 text-slate-700">India as a "Linguistic Area"</h3>
+                    <p class="text-slate-600 text-sm mb-4">Also known as <strong>Sprachbund</strong>. Even though North (Indo-Aryan) and South (Dravidian) languages have different roots, they evolved to share structures due to proximity.</p>
+                    
+                    <h4 class="font-bold text-sm text-slate-700 mt-6 mb-2">Major Issues:</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-2 text-sm bg-red-50 p-2 rounded text-red-700">
+                            <i class="fas fa-exclamation-circle"></i> Low Resource Data
+                        </li>
+                        <li class="flex items-center gap-2 text-sm bg-red-50 p-2 rounded text-red-700">
+                            <i class="fas fa-exclamation-circle"></i> Morphological Complexity
+                        </li>
+                        <li class="flex items-center gap-2 text-sm bg-red-50 p-2 rounded text-red-700">
+                            <i class="fas fa-exclamation-circle"></i> Code-Mixing handling
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 7 -->
+        <section id="mod7" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Module 7: Warnings & Current State</h2>
+            
+            <div class="bg-red-50 border-l-4 border-red-500 p-6 rounded mb-8">
+                <h3 class="text-xl font-bold text-red-700 mb-2">Is NLP Solved? NO.</h3>
+                <p class="text-red-600">It is only "solved" if you assume text is clean, standard, and you only need basic translation. The "Failure List" includes Sarcasm, Emotion, Discourse, Code-Mixing, and Synthetic Data degradation.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-slate-800 mb-2"><i class="fas fa-chart-line text-blue-500 mr-2"></i>Expiring Benchmarks</h3>
+                    <p class="text-sm text-slate-600 mb-4">Benchmarks are not static like the kilogram. They expire because of "Targeted Tuning".</p>
+                    <div class="bg-slate-100 p-3 rounded text-xs italic text-slate-700">
+                        <strong>Goodhart's Law:</strong> "When a measure becomes a target, it ceases to be a good measure."
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-slate-800 mb-2"><i class="fas fa-user-md text-green-500 mr-2"></i>Anatomy Analogy</h3>
+                    <p class="text-sm text-slate-600 mb-2"><strong>NO to blind API use.</strong></p>
+                    <p class="text-sm text-slate-600">Using an API = Treating a patient by looking at their skin.</p>
+                    <p class="text-sm text-slate-600 mt-2 font-semibold">True Engineering = Understanding the Skeleton (Grammar) and Nervous System (Context).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ & CHECKLIST -->
+        <section id="quiz" class="module-content hidden p-8 max-w-4xl mx-auto fade-in">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">Final Review</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <!-- Checklist -->
+                <div>
+                    <h3 class="font-bold text-slate-700 mb-4 text-lg">Exam Checklist</h3>
+                    <div class="bg-white rounded-xl shadow-sm p-6 space-y-3">
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800">Define LLM (Cognitive coding vs Probabilistic model)</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800">Explain difference between NLU (Understanding) and NLG (Generation)</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800">List 3 types of ambiguity (LSP: Lexical, Structural, Pragmatic)</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800">Categorize languages: Isolating, Agglutinative, Fusional</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800">Why was the ALPAC report (1966) important? (Stopped funding)</span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800">Explain Goodhart's Law & Expiring Benchmarks</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Interactive Quiz -->
+                <div>
+                    <h3 class="font-bold text-slate-700 mb-4 text-lg">Test Yourself</h3>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div id="quiz-container">
+                            <!-- Question injected here -->
+                            <h4 id="question-text" class="font-semibold text-slate-800 mb-4">Question goes here...</h4>
+                            <div id="options-container" class="space-y-2 mb-4">
+                                <!-- Options injected here -->
+                            </div>
+                            <button onclick="checkAnswer()" id="submit-btn" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition">Check Answer</button>
+                            <button onclick="nextQuestion()" id="next-btn" class="w-full bg-slate-800 text-white py-2 rounded hover:bg-slate-900 transition hidden">Next Question</button>
+                            
+                            <p id="feedback" class="mt-3 text-sm font-bold text-center"></p>
+                        </div>
+                        <div id="quiz-complete" class="hidden text-center">
+                            <div class="text-5xl mb-4">🎉</div>
+                            <h4 class="text-xl font-bold mb-2">Quiz Complete!</h4>
+                            <p class="mb-4">You scored <span id="final-score" class="font-bold text-blue-600"></span></p>
+                            <button onclick="resetQuiz()" class="text-blue-500 underline text-sm">Restart Quiz</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        function showModule(moduleId) {
+            // Hide all sections
+            document.querySelectorAll('.module-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            // Show selected section
+            const target = document.getElementById(moduleId);
+            target.classList.remove('hidden');
+            
+            // Reset animations
+            target.classList.remove('fade-in');
+            void target.offsetWidth; // trigger reflow
+            target.classList.add('fade-in');
+
+            // Update Nav State
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-slate-800', 'text-blue-400');
+                btn.classList.add('text-slate-300');
+            });
+            const activeBtn = document.getElementById('btn-' + moduleId);
+            if(activeBtn) {
+                activeBtn.classList.add('bg-slate-800', 'text-blue-400');
+                activeBtn.classList.remove('text-slate-300');
+            }
+        }
+
+        // --- Quiz Logic ---
+        const questions = [
+            {
+                q: "What does 'L' stand for in the LSP Ambiguity mnemonic?",
+                options: ["Logical", "Lexical", "Literal", "Linguistic"],
+                answer: 1
+            },
+            {
+                q: "Which language type involves 'gluing' morphemes where each suffix has one specific meaning?",
+                options: ["Isolating", "Fusional", "Agglutinative", "Polysynthetic"],
+                answer: 2
+            },
+            {
+                q: "What event in 1966 caused the first 'AI Winter'?",
+                options: ["The Turing Test", "The ALPAC Report", "Invention of ELIZA", "The Cold War"],
+                answer: 1
+            },
+            {
+                q: "Which is an example of Structural Ambiguity?",
+                options: ["I saw a bat.", "Can you pass the salt?", "I saw the man with the telescope.", "The train was in the pen."],
+                answer: 2
+            },
+            {
+                q: "According to Goodhart's Law, what happens when a measure becomes a target?",
+                options: ["It becomes more accurate.", "It ceases to be a good measure.", "It becomes a standard.", "It improves the model."],
+                answer: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-text').innerText = `${currentQuestion + 1}. ${q.q}`;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3 rounded border border-slate-200 hover:bg-slate-50 transition option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(index, btn);
+                optsContainer.appendChild(btn);
+            });
+
+            document.getElementById('submit-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('feedback').innerText = '';
+        }
+
+        let selectedOptionIndex = null;
+
+        function selectOption(index, btnElement) {
+            selectedOptionIndex = index;
+            // Clear previous styles
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('bg-blue-100', 'border-blue-500');
+            });
+            // Add style to selected
+            btnElement.classList.add('bg-blue-100', 'border-blue-500');
+        }
+
+        function checkAnswer() {
+            if (selectedOptionIndex === null) return;
+
+            const correct = questions[currentQuestion].answer;
+            const feedback = document.getElementById('feedback');
+            const btns = document.querySelectorAll('.option-btn');
+
+            if (selectedOptionIndex === correct) {
+                feedback.innerText = "Correct! ✅";
+                feedback.className = "mt-3 text-sm font-bold text-center text-green-600";
+                btns[selectedOptionIndex].classList.add('bg-green-100', 'border-green-500');
+                score++;
+            } else {
+                feedback.innerText = "Incorrect ❌";
+                feedback.className = "mt-3 text-sm font-bold text-center text-red-600";
+                btns[selectedOptionIndex].classList.add('bg-red-100', 'border-red-500');
+                btns[correct].classList.add('bg-green-100', 'border-green-500'); // Show correct one
+            }
+
+            document.getElementById('submit-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            selectedOptionIndex = null;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('quiz-complete').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('quiz-complete').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Initialize
+        loadQuestion();
+        showModule('intro'); // Start at Intro
+    </script>
+</body>
+</html>
